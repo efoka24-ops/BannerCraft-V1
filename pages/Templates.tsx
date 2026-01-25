@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { useUserContext } from '@/contexts/UserContext';
+import { useUser } from '@/contexts/UserContext';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -34,7 +34,7 @@ const platformSizes = {
 
 export default function Templates() {
   const navigate = useNavigate();
-  const { userPlan, canUsePremiumTemplates } = useUserContext();
+  const { userPlan, canUsePremiumTemplates } = useUser();
   const [activeFilter, setActiveFilter] = useState('all');
   const [platformFilter, setPlatformFilter] = useState('all');
   
