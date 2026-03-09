@@ -104,3 +104,4 @@ Chaque dossier a un `index.ts` pour faciliter les imports.
 - Lucide React (icônes)
 - html2canvas (export bannières)
 - shadcn/ui (composants UI)
+# BannerCraft-V1
