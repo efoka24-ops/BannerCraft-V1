@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 import type { UserPlan } from '@/types/pricing';
 import { getDefaultUserPlan } from '@/types/pricing';
 
@@ -9,6 +9,8 @@ interface UserContextType {
   canExport: () => boolean;
   canUsePremiumTemplates: () => boolean;
   operationsRemaining: () => number;
+  operationsUsed: number;
+  operationsLimit: number;
   resetOperations: () => void;
   getTimeUntilReset: () => string;
 }
@@ -35,65 +37,35 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.setItem('userPlan', JSON.stringify(plan));
   };
 
-  // Vérifier si les opérations ont expiré et réinitialiser si nécessaire
-  useEffect(() => {
-    const checkExpiry = () => {
-      if (new Date(userPlan.expiresAt) < new Date()) {
-        const newPlan = { ...userPlan, operationsUsed: 0, expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() };
-        setUserPlan(newPlan);
-      }
-    };
-
-    checkExpiry();
-    const interval = setInterval(checkExpiry, 60000); // Vérifier chaque minute
-    return () => clearInterval(interval);
-  }, [userPlan, setUserPlan]);
-
   const useOperation = (): boolean => {
-    if (operationsRemaining() > 0) {
-      const newPlan = {
-        ...userPlan,
-        operationsUsed: userPlan.operationsUsed + 1
-      };
-      setUserPlan(newPlan);
-      return true;
-    }
-    return false;
+    // Toujours retourner true car les opérations sont illimitées
+    return true;
   };
 
   const canExport = (): boolean => {
-    return operationsRemaining() > 0;
+    // Toujours retourner true car les opérations sont illimitées
+    return true;
   };
 
   const canUsePremiumTemplates = (): boolean => {
-    return userPlan.isPremiumTemplates;
+    // Toujours retourner true
+    return true;
   };
 
   const operationsRemaining = (): number => {
-    return Math.max(0, userPlan.operationsLimit - userPlan.operationsUsed);
+    // Toujours retourner une valeur positive
+    return 999999;
   };
 
   const resetOperations = () => {
-    const newPlan = { ...userPlan, operationsUsed: 0, expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() };
+    // Pas besoin de réinitialiser car illimité
+    const newPlan = { ...userPlan, operationsUsed: 0 };
     setUserPlan(newPlan);
   };
 
   const getTimeUntilReset = (): string => {
-    const expiryDate = new Date(userPlan.expiresAt);
-    const now = new Date();
-    const diffMs = expiryDate.getTime() - now.getTime();
-    
-    if (diffMs <= 0) {
-      return 'Réinitialisation en cours...';
-    }
-    
-    const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-    
-    if (days > 0) {
-      return `${days}j ${hours}h`;
-    }
-    return `${hours}h`;
+    // Pas d'expiration
+    return 'Jamais';
   };
 
   return (
@@ -105,6 +77,8 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         canExport,
         canUsePremiumTemplates,
         operationsRemaining,
+        operationsUsed: userPlan.operationsUsed,
+        operationsLimit: userPlan.operationsLimit,
         resetOperations,
         getTimeUntilReset
       }}

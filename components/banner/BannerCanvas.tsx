@@ -23,6 +23,7 @@ interface BannerCanvasProps {
   layout?: 'left' | 'center' | 'right' | 'split';
   showAccent?: boolean;
   fontSize?: 'small' | 'medium' | 'large';
+  taglineSize?: number;
 }
 
 const BannerCanvas = forwardRef<HTMLDivElement, BannerCanvasProps>(({ 
@@ -41,7 +42,8 @@ const BannerCanvas = forwardRef<HTMLDivElement, BannerCanvasProps>(({
   accentColor = '#8b5cf6',
   layout = 'left',
   showAccent = true,
-  fontSize = 'medium'
+  fontSize = 'medium',
+  taglineSize = 1
 }, ref) => {
   const size = PLATFORM_SIZES[platform as keyof typeof PLATFORM_SIZES];
   const scale = 600 / size.width;
@@ -127,7 +129,7 @@ const BannerCanvas = forwardRef<HTMLDivElement, BannerCanvasProps>(({
             className="mt-2 font-light opacity-90"
             style={{ 
               color: textColor,
-              fontSize: `${fontSizes[fontSize as keyof typeof fontSizes].tagline}rem`
+              fontSize: `${fontSizes[fontSize as keyof typeof fontSizes].tagline * (taglineSize || 1)}rem`
             }}
           >
             {tagline}

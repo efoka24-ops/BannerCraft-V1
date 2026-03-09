@@ -1,21 +1,18 @@
 import { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
-import { Download, Loader2, ArrowLeft, Sparkles, AlertCircle, Zap } from 'lucide-react';
+import { Download, Loader2, ArrowLeft, Sparkles, Zap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PLATFORM_SIZES } from '@/utils';
 import { motion } from 'framer-motion';
 import BannerCanvas from '@/components/banner/BannerCanvas';
 import EditorControls from '@/components/banner/EditorControls';
 import AIAssistant from '@/components/editor/AIAssistant';
-import { useUser } from '@/contexts/UserContext';
 import html2canvas from 'html2canvas';
 import type { EditorSettings } from '@/types';
 
 export default function Editor() {
   const canvasRef = useRef<HTMLDivElement>(null);
   const [isExporting, setIsExporting] = useState(false);
-  const [exportError, setExportError] = useState<string | null>(null);
-  const { useOperation, operationsRemaining, canExport, userPlan } = useUser();
 
   const [settings, setSettings] = useState<EditorSettings>({
     platform: 'linkedin',
@@ -30,23 +27,17 @@ export default function Editor() {
     backgroundImage: '',
     layout: 'left',
     showAccent: true,
-    fontSize: 'medium'
+    fontSize: 'medium',
+    taglineSize: 1,
+    imageScale: 100,
+    imageOffsetX: 0,
+    imageOffsetY: 0
   });
 
   const handleExport = async () => {
     if (!canvasRef.current) return;
 
-    if (!canExport()) {
-      const operationsUsed = userPlan.operationsUsed;
-      const operationsLimit = typeof userPlan.operationsLimit === 'function' ? userPlan.operationsLimit() : userPlan.operationsLimit;
-      const planName = userPlan.plan === 'gratuit' ? 'Gratuit' : userPlan.plan === 'premium' ? 'Premium' : userPlan.plan === 'entreprise' ? 'Entreprise' : 'Illimité';
-      
-      setExportError(`🔒 Limite d'opérations atteinte\n\nVous avez utilisé ${operationsUsed}/${operationsLimit} opérations sur votre plan ${planName}. Pour créer plus de bannières, veuillez mettre à jour votre plan.`);
-      return;
-    }
-
     setIsExporting(true);
-    setExportError(null);
     try {
       const size = PLATFORM_SIZES[settings.platform as keyof typeof PLATFORM_SIZES] || PLATFORM_SIZES.linkedin;
       
@@ -63,11 +54,8 @@ export default function Editor() {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-
-      useOperation?.('export');
     } catch (error) {
-      setExportError('Erreur lors de l\'export. Veuillez réessayer.');
-      console.error(error);
+      console.error('Erreur lors de l\'export:', error);
     } finally {
       setIsExporting(false);
     }
@@ -89,32 +77,23 @@ export default function Editor() {
 
           <h1 className="text-xl font-bold text-white">Éditeur de Bannière</h1>
 
-          <div className="flex items-center gap-4">
-            <div className="hidden sm:flex items-center gap-2 text-sm">
-              <Zap className="w-4 h-4 text-yellow-400" />
-              <span className="text-slate-300">
-                {operationsRemaining}/{typeof userPlan.operationsLimit === 'function' ? userPlan.operationsLimit() : userPlan.operationsLimit} opérations
-              </span>
-            </div>
-
-            <Button
-              onClick={handleExport}
-              disabled={isExporting}
-              className="bg-purple-600 hover:bg-purple-700 text-white gap-2"
-            >
-              {isExporting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  Export...
-                </>
-              ) : (
-                <>
-                  <Download className="w-4 h-4" />
-                  Exporter
-                </>
-              )}
-            </Button>
-          </div>
+          <Button
+            onClick={handleExport}
+            disabled={isExporting}
+            className="bg-purple-600 hover:bg-purple-700 text-white gap-2"
+          >
+            {isExporting ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Export...
+              </>
+            ) : (
+              <>
+                <Download className="w-4 h-4" />
+                Exporter
+              </>
+            )}
+          </Button>
         </div>
       </motion.header>
 
@@ -137,23 +116,6 @@ export default function Editor() {
             animate={{ opacity: 1, scale: 1 }}
             className="lg:col-span-2 space-y-6"
           >
-            {exportError && (
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="flex items-start gap-3 p-4 bg-red-500/10 border border-red-500/20 rounded-lg"
-              >
-                <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-sm text-red-400 font-semibold">Limite atteinte</p>
-                  <p className="text-sm text-red-400/80 whitespace-pre-wrap mt-1">{exportError}</p>
-                  <Link to="/pricing" className="text-sm text-purple-400 hover:text-purple-300 mt-2 inline-block">
-                    Mettre à jour le plan →
-                  </Link>
-                </div>
-              </motion.div>
-            )}
-
             {/* Preview */}
             <div className="bg-slate-800/80 rounded-xl border border-slate-700 p-6">
               <h2 className="text-sm font-semibold text-slate-300 mb-4 uppercase tracking-wide">Aperçu</h2>
@@ -175,6 +137,7 @@ export default function Editor() {
                   layout={settings.layout}
                   showAccent={settings.showAccent}
                   fontSize={settings.fontSize}
+                  taglineSize={settings.taglineSize}
                 />
               </div>
             </div>
@@ -202,14 +165,14 @@ export default function Editor() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
-                className="bg-purple-500/10 border border-purple-500/20 rounded-lg p-4"
+                className="bg-green-500/10 border border-green-500/20 rounded-lg p-4"
               >
                 <div className="flex items-start gap-3">
-                  <Zap className="w-5 h-5 text-purple-400 flex-shrink-0 mt-0.5" />
+                  <Zap className="w-5 h-5 text-green-400 flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-sm font-semibold text-purple-400">Optimisation</p>
-                    <p className="text-sm text-purple-300/80 mt-1">
-                      Chaque export utilise 1 opération de votre quota
+                    <p className="text-sm font-semibold text-green-400">Illimité</p>
+                    <p className="text-sm text-green-300/80 mt-1">
+                      Créez autant de bannières que vous le souhaitez, sans limite
                     </p>
                   </div>
                 </div>

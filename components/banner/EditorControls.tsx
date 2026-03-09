@@ -70,6 +70,27 @@ export default function EditorControls({ settings, onChange }: EditorControlsPro
         </div>
 
         <div className="space-y-3">
+          <Label htmlFor="taglineSize" className="text-white font-semibold">
+            Taille du sous-titre: {(settings.taglineSize || 1).toFixed(1)}x
+          </Label>
+          <input
+            id="taglineSize"
+            type="range"
+            min="0.5"
+            max="2"
+            step="0.1"
+            value={settings.taglineSize || 1}
+            onChange={(e) => handleChange('taglineSize', parseFloat(e.target.value))}
+            className="w-full h-2 bg-slate-600 rounded-lg appearance-none cursor-pointer accent-purple-500"
+          />
+          <div className="flex justify-between text-xs text-slate-400">
+            <span>0.5x</span>
+            <span>1x</span>
+            <span>2x</span>
+          </div>
+        </div>
+
+        <div className="space-y-3">
           <Label htmlFor="fontSize" className="text-white font-semibold">Taille de police</Label>
           <Select value={settings.fontSize} onValueChange={(value) => handleChange('fontSize', value)}>
             <SelectTrigger id="fontSize" className="bg-slate-700 border-slate-600 text-white">

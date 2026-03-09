@@ -53,4 +53,8 @@ export interface EditorSettings {
   layout: 'left' | 'center' | 'right';
   showAccent: boolean;
   fontSize: 'small' | 'medium' | 'large';
+  taglineSize?: number;
+  imageScale?: number;
+  imageOffsetX?: number;
+  imageOffsetY?: number;
 }
